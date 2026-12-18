@@ -87,10 +87,23 @@ if ('serviceWorker' in navigator) {
 }
 
 // Init
-function init() {
+async function init() {
   const saved = localStorage.getItem(STORAGE_QUESTIONS);
-  questions = saved ? JSON.parse(saved) : [...SAMPLE_QUESTIONS];
-  if (!saved) localStorage.setItem(STORAGE_QUESTIONS, JSON.stringify(questions));
+  if (saved) {
+    questions = JSON.parse(saved);
+  } else {
+    try {
+      const res = await fetch('./tryout_110.json');
+      if (res.ok) {
+        questions = await res.json();
+        localStorage.setItem(STORAGE_QUESTIONS, JSON.stringify(questions));
+      } else {
+        questions = [...SAMPLE_QUESTIONS];
+      }
+    } catch {
+      questions = [...SAMPLE_QUESTIONS];
+    }
+  }
   renderHome();
 }
 
