@@ -154,20 +154,28 @@ document.getElementById('pdfInput').addEventListener('change', async (e) => {
 });
 
 function parseQuestions(raw) {
-  const blocks = raw.split(/---+/).map((b) => b.trim()).filter(Boolean);
+  // Clean markdown bold/italic markers
+  const cleaned = raw.replace(/\*\*/g, '').replace(/\r/g, '');
+
+  // Split by --- or ___ if present, otherwise split before [KATEGORI: or No:
+  let blocks = cleaned.split(/\s*-{3,}\s*|\s*_{3,}\s*/).map((b) => b.trim()).filter(Boolean);
+  if (blocks.length <= 1) {
+    blocks = cleaned.split(/(?=\[?KATEGORI\s*:)/i).map((b) => b.trim()).filter(Boolean);
+  }
+
   const parsed = [];
 
   for (const block of blocks) {
-    const catMatch = block.match(/\[KATEGORI:\s*(TWK|TIU|TKP)\s*\]/i);
-    const noMatch = block.match(/No:\s*(\d+)/i);
-    const soalMatch = block.match(/Soal:\s*([\s\S]*?)(?=\n?\s*A\.)/i);
-    const optA = block.match(/A\.\s*([\s\S]*?)(?=\n?\s*B\.)/);
-    const optB = block.match(/B\.\s*([\s\S]*?)(?=\n?\s*C\.)/);
-    const optC = block.match(/C\.\s*([\s\S]*?)(?=\n?\s*D\.)/);
-    const optD = block.match(/D\.\s*([\s\S]*?)(?=\n?\s*E\.)/);
-    const optE = block.match(/E\.\s*([\s\S]*?)(?=\n?\s*Kunci:)/i);
-    const kunciMatch = block.match(/Kunci:\s*([^\n]+)/i);
-    const alasanMatch = block.match(/Alasan:\s*([\s\S]*)$/i);
+    const catMatch = block.match(/\[?KATEGORI\s*:\s*(TWK|TIU|TKP)\]?/i);
+    const noMatch = block.match(/No\s*[:.]\s*(\d+)/i);
+    const soalMatch = block.match(/Soal\s*:\s*([\s\S]*?)(?=\s+A[\.\)])/i);
+    const optA = block.match(/\s+A[\.\)]\s*([\s\S]*?)(?=\s+B[\.\)])/);
+    const optB = block.match(/\s+B[\.\)]\s*([\s\S]*?)(?=\s+C[\.\)])/);
+    const optC = block.match(/\s+C[\.\)]\s*([\s\S]*?)(?=\s+D[\.\)])/);
+    const optD = block.match(/\s+D[\.\)]\s*([\s\S]*?)(?=\s+E[\.\)])/);
+    const optE = block.match(/\s+E[\.\)]\s*([\s\S]*?)(?=\s+(?:Kunci(?:\s+Jawaban)?|Jawaban)\s*:)/i);
+    const kunciMatch = block.match(/(?:Kunci(?:\s+Jawaban)?|Jawaban)\s*:\s*([^\n]+?)(?=\s+(?:Alasan|Pembahasan)\s*:|$)/i);
+    const alasanMatch = block.match(/(?:Alasan|Pembahasan)\s*:\s*([\s\S]*)$/i);
 
     if (!soalMatch || !optA || !optB || !optC || !optD || !optE || !kunciMatch) continue;
 
