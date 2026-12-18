@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e40af" />
+  <title>Simulasi CAT CPNS 2026</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; }
+    .timer-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: #1e293b; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-block { width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none !important; }
+    textarea, input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+    textarea { min-height: 130px; resize: vertical; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      font-weight: 600;
+    }
+    .option-btn.correct { border-color: var(--green); background: #dcfce7; }
+    .option-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .nav-num {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .nav-num.answered { background: var(--green); color: #fff; border-color: var(--green); }
+    .nav-num.doubt { background: var(--yellow); color: #1e293b; border-color: var(--yellow); }
+    .nav-num.current { outline: 2.5px solid var(--primary); outline-offset: 1px; }
+    .explanation-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    .pass { color: var(--green); font-weight: 700; }
+    .fail { color: var(--red); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CAT CPNS 2026</h1>
+    <div id="timerDisplay" class="timer-badge hidden">100:00</div>
+  </header>
+
+  <div class="container">
+    <!-- HOME VIEW -->
+    <section id="homeView">
+      <div class="card">
+        <h2>Bank Soal Aktif</h2>
+        <p class="muted mt-2">Total: <strong id="totalQuestionsCount">0</strong> soal (<span id="catBreakdown"></span>)</p>
+        <div class="grid-2 mt-3">
+          <button class="btn btn-primary" onclick="startExam('cat')">Mulai Simulasi CAT</button>
+          <button class="btn btn-green" onclick="startExam('practice')">Mode Latihan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Import Soal (PDF / Teks)</h3>
+        <p class="muted mt-2">Upload file PDF atau paste teks hasil format Gemini Chat.</p>
+        <input type="file" id="pdfInput" accept=".pdf,.txt" />
+        <textarea id="rawTextInput" placeholder="Atau paste teks soal di sini..."></textarea>
+        <div class="grid-2 mt-2">
+          <button class="btn btn-primary" onclick="importFromText()">Import & Simpan</button>
+          <button class="btn btn-outline" onclick="resetToSample()">Reset Soal Contoh</button>
+        </div>
+        <p id="importStatus" class="muted mt-2"></p>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat Nilai</h3>
+        <div id="historyList" class="mt-2 muted">Belum ada riwayat ujian.</div>
+      </div>
+    </section>
+
+    <!-- EXAM VIEW -->
+    <section id="examView" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" id="qCategoryBadge">TWK</span>
+          <span class="muted" id="qProgressText">Soal 1 / 5</span>
+        </div>
+        <p id="qText" style="margin: 12px 0; font-size: 1rem; font-weight: 500;"></p>
+        <div id="optionsContainer"></div>
+        <div id="practiceFeedback" class="explanation-box hidden"></div>
+
+        <div class="grid-2 mt-3">
+          <button class="btn btn-outline" onclick="prevQuestion()">Sebelumnya</button>
+          <button class="btn btn-primary" onclick="nextQuestion()">Selanjutnya</button>
+        </div>
+        <div class="grid-2 mt-2">
+          <button id="doubtBtn" class="btn btn-yellow" onclick="toggleDoubt()">Ragu-ragu</button>
+          <button class="btn btn-red" onclick="finishExam()">Selesai Ujian</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>Navigasi Nomor</strong>
+          <span class="muted">Hijau: Dijawab | Kuning: Ragu</span>
+        </div>
+        <div id="navGrid" class="nav-grid"></div>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="hidden">
+      <div class="card">
+        <h2>Hasil Simulasi CAT</h2>
+        <div id="resultSummary" class="mt-3"></div>
+        <button class="btn btn-primary btn-block mt-3" onclick="goHome()">Kembali ke Beranda</button>
+      </div>
+      <div class="card">
+        <h3>Pembahasan Soal</h3>
+        <div id="reviewContainer" class="mt-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
